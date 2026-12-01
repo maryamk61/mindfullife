@@ -1,0 +1,5 @@
+import { db,page } from './supabase.js';
+const $=id=>document.getElementById(id);
+async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace(page('login.html'));return;}$('email-display').textContent=data.user.email||'';const {data:rows,error:err}=await db.from('entitlements').select('package_id,packages(title)').eq('user_id',data.user.id);if(err){$('message').textContent='دریافت دوره‌ها انجام نشد. دوباره تلاش کن.';return;}$('message').textContent=rows.length?'دوره‌های فعال شما (پخش جلسات در مرحله بعد اضافه می‌شود).':'هنوز پکیجی برای شما فعال نشده است.';for(const row of rows){const item=document.createElement('div');item.className='course';item.textContent=row.packages?.title||row.package_id;$('courses').append(item);}}
+$('logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){$('message').textContent='خروج انجام نشد. دوباره تلاش کن.';return;}location.replace(page('login.html'));};
+init().catch(()=>{$('message').textContent='اتصال برقرار نشد.';});
