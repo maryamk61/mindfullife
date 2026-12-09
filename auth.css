@@ -44,3 +44,9 @@ body.login-page::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;h
 .login-page .auth-symbol{color:var(--sage)}
 .login-page .welcome{color:var(--brown)}
 @media(max-width:600px){body.login-page::before{height:44vh}.login-page .auth-shell{margin:30px auto 28px}.login-page .auth-nav .logo{line-height:1.5}}
+
+/* Accessible inline authentication feedback */
+.login-page #message:empty{display:none}
+.login-page #message:not(:empty){padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);line-height:1.9;text-align:right}
+.login-page #message[data-kind="success"]{background:#e5ebdf;border-color:#b3bead;color:#354a30}
+.login-page #message[data-kind="error"]{background:#f5e6df;border-color:#d8b9ae;color:#783d30}
