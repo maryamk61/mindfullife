@@ -1,23 +1,14 @@
-import { db,page } from './supabase.js';
+import {db,page} from './supabase.js';
 const $=id=>document.getElementById(id);
 const message=t=>$('message').textContent=t;
-const params=new URLSearchParams(location.search);
-const hash=new URLSearchParams(location.hash.slice(1));
+const params=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1));
 const code=params.get('error_code')||hash.get('error_code')||params.get('error')||hash.get('error');
-const safeCode=value=>/^[a-zA-Z0-9_-]{1,80}$/.test(value||'')?value:'unknown';
-async function init(){
-  message('در حال بررسی ورود…');
-  if(code){message('ورود تکمیل نشد. کد خطا: '+safeCode(code));return;}
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-  if(sessionError){message('نشست ورود دریافت نشد. کد خطا: '+safeCode(sessionError.code||sessionError.name));return;}
-  if(!sessionData.session){message('نشست ورود ایجاد نشده است. لطفاً دوباره از صفحه ورود تلاش کن.');return;}
-  const {data,error}=await db.auth.getUser();
-  if(error||!data.user){message('تأیید حساب انجام نشد. کد خطا: '+safeCode(error?.code||error?.name));return;}
-  $('email-display').textContent=data.user.email||'';
-  const {data:rows,error:err}=await db.from('entitlements').select('package_id,packages(title)').eq('user_id',data.user.id);
-  if(err){message('ورود موفق بود، اما دریافت دوره‌ها انجام نشد.');return;}
-  message(rows.length?'دوره‌های فعال شما (پخش جلسات در مرحله بعد اضافه می‌شود).':'هنوز پکیجی برای شما فعال نشده است.');
-  for(const row of rows){const item=document.createElement('div');item.className='course';item.textContent=row.packages?.title||row.package_id;$('courses').append(item);}
-}
-$('logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){message('خروج انجام نشد. دوباره تلاش کن.');return;}location.replace(page('login.html'));};
-init().catch(()=>message('اتصال برقرار نشد. اینترنت را بررسی کن.'));
+const safeCode=v=>/^[a-zA-Z0-9_-]{1,80}$/.test(v||'')?v:'unknown';
+function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+const totals={'letting-go':7,'sleep':5,'self-love':7};
+const fa=n=>Number(n).toLocaleString('fa-IR');
+function course(row,progress){const card=node('article','dashboard-card'),cover=node('div','course-cover');if(row.package_id==='letting-go'){const img=node('img');img.src='images/login-lake.webp';img.alt='';cover.append(img);}else if(['sleep','self-love'].includes(row.package_id))cover.classList.add(row.package_id);card.append(cover,node('h3','',row.packages?.title||'پکیج مدیتیشن'));const total=totals[row.package_id];if(total&&progress){const done=new Set(progress.filter(x=>x.package_id===row.package_id&&x.session_number>=1&&x.session_number<=total).map(x=>x.session_number)).size;const percent=Math.round(done*100/total);const line=node('div','progress-label');line.append(node('span','',fa(done)+' جلسه از '+fa(total)+' جلسه انجام شده'),node('strong','',fa(percent)+'٪'));const bar=node('progress','course-progress');bar.max=total;bar.value=done;bar.setAttribute('aria-label','پیشرفت جلسات');card.append(line,bar);}else{card.append(node('p','','پیشرفت جلسات فعلاً در دسترس نیست.'));}card.append(node('p','course-note','پخش جلسات هنوز فعال نشده.'));const btn=node('button','dashboard-action','ادامه مدیتیشن');btn.disabled=true;card.append(btn);return card;}
+function order(row){const item=node('div','order-row');item.append(node('strong','',row.packages?.title||'پکیج مدیتیشن'),node('span','', 'سفارش در انتظار بررسی پرداخت است.'),node('span','order-status','در انتظار بررسی'));return item;}
+async function init(){if(code){message('ورود تکمیل نشد. کد خطا: '+safeCode(code));$('login-again').hidden=false;return;}const {data:s,error:se}=await db.auth.getSession();if(se||!s.session){message('برای دیدن دوره‌هات وارد حساب شو.');$('login-again').hidden=false;return;}const {data,error}=await db.auth.getUser();if(error||!data.user){message('تأیید حساب انجام نشد. دوباره وارد شو.');$('login-again').hidden=false;return;}const u=data.user;const name=u.user_metadata?.full_name||u.user_metadata?.name;$('user-name').textContent=typeof name==='string'&&name.trim()?name.trim().split(/\s+/)[0]:'حساب من';$('user-menu').hidden=false;$('dashboard-content').hidden=false;message('');const [a,b,p]=await Promise.all([db.from('entitlements').select('package_id,packages(title)').eq('user_id',u.id),db.from('orders').select('id,package_id,packages(title)').eq('user_id',u.id).eq('status','pending'),db.from('session_progress').select('package_id,session_number').eq('user_id',u.id)]);if(a.error){$('courses').append(node('p','dashboard-empty','دریافت پکیج‌ها انجام نشد. دوباره تلاش کن.'));}else{for(const row of a.data||[])$('courses').append(course(row,p.error?null:(p.data||[])));$('course-empty').hidden=!!a.data?.length;}if(b.error){$('orders').append(node('p','dashboard-empty','دریافت سفارش‌ها انجام نشد. دوباره تلاش کن.'));}else{for(const row of b.data||[])$('orders').append(order(row));$('orders-empty').hidden=!!b.data?.length;}}
+$('logout').onclick=async()=>{try{const {error}=await db.auth.signOut();if(error)throw error;location.replace(page('login.html'));}catch{message('خروج انجام نشد. دوباره تلاش کن.');}};
+init().catch(()=>message('اتصال برقرار نشد. اینترنت رو بررسی کن.'));
