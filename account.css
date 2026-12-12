@@ -17,3 +17,6 @@ body.dashboard{background:var(--cream);font-family:"Vazirmatn",Tahoma,sans-serif
 @media(max-width:560px){.dashboard-brand img{width:34px;height:34px}.dashboard-brand .brand-fa{font-size:.96rem}}
 
 @media(min-width:561px){.dashboard .user-menu summary{font-size:1.1rem}}
+
+/* Compact account dropdown. */
+.dashboard .menu-chevron{width:17px;height:17px;flex:none;color:#71806d;transition:transform .18s ease}.dashboard .user-menu[open] .menu-chevron{transform:rotate(180deg)}.dashboard .user-menu .menu-panel{position:absolute;top:calc(100% + 8px);left:0;min-width:185px;padding:6px;background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #4e49421a}.dashboard .menu-panel a,.dashboard .menu-panel button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--brown);text-align:right;font:inherit;font-size:.9rem;position:static;cursor:pointer;white-space:nowrap}.dashboard .menu-panel a:hover,.dashboard .menu-panel button:hover{background:var(--cream)}.dashboard .menu-panel svg{width:18px;height:18px;flex:none;color:var(--sage-dark)}
