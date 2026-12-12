@@ -1,6 +1,6 @@
 body.dashboard{background:var(--cream);font-family:"Vazirmatn",Tahoma,sans-serif;color:var(--brown);min-height:100vh}
 .dashboard [hidden]{display:none!important}.dashboard button{font:inherit}
-.dashboard-hero{padding:0 24px 24px;background:linear-gradient(to bottom,rgba(241,233,220,.22),transparent 30%,transparent 65%,var(--cream) 100%),url("images/login-lake.webp") center 48%/cover no-repeat}
+.dashboard-hero{padding:0 24px 24px;background:linear-gradient(to bottom,rgba(241,233,220,.22),transparent 30%,transparent 65%,var(--cream) 100%),url("images/login-lake.webp") left 32%/cover no-repeat}
 .dashboard-nav{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:86px}
 .dashboard-brand{display:flex;align-items:center;gap:10px;color:#354a30}.dashboard-brand img{border-radius:50%;background:white;border:1px solid #c1b1d0;object-fit:cover;flex:none}.dashboard-brand b{display:block;font-size:1.35rem;font-weight:600;line-height:1.35}.dashboard-brand small{display:block;font-size:.75rem}
 .dashboard-links{display:flex;gap:clamp(14px,3vw,40px);font-size:.9rem;font-weight:500}
@@ -10,3 +10,8 @@ body.dashboard{background:var(--cream);font-family:"Vazirmatn",Tahoma,sans-serif
 @media(max-width:850px){.dashboard-links{display:none}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.dashboard-hero{padding:0 14px 14px}.dashboard-nav{gap:8px;min-height:70px}.dashboard-brand img{width:38px;height:38px}.dashboard-brand b{font-size:1rem}.dashboard-brand small{font-size:.62rem}.user-menu summary{padding:6px 9px;font-size:.8rem}.dashboard-main{width:calc(100% - 28px)}.course-grid{grid-template-columns:1fr}.dashboard-welcome{border-radius:22px;padding:18px 10px}.order-row{align-items:flex-start;flex-direction:column}}
 
 .dashboard .progress-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.85rem;color:#53644e}.dashboard .course-progress{appearance:none;width:100%;height:8px;border:0;border-radius:999px;background:var(--cream-deep);overflow:hidden;accent-color:var(--sage-dark)}.dashboard .course-progress::-webkit-progress-bar{background:var(--cream-deep);border-radius:999px}.dashboard .course-progress::-webkit-progress-value{background:var(--sage-dark);border-radius:999px}.dashboard .course-progress::-moz-progress-bar{background:var(--sage-dark);border-radius:999px}.dashboard .course-note{font-size:.78rem;color:var(--muted);margin:8px 0}
+
+/* Dashboard header refinement; keep the shared site typography. */
+.dashboard-brand img{width:44px;height:44px}
+.dashboard-brand .brand-fa{display:block;font-size:1.05rem;font-weight:600;line-height:1.6}
+@media(max-width:560px){.dashboard-brand img{width:34px;height:34px}.dashboard-brand .brand-fa{font-size:.86rem}}
