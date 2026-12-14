@@ -22,7 +22,7 @@ function renderRows(){
  cfg.titles.forEach((title,i)=>{
   const row=el('div','med-session'+(i===selected?' active':''));
   const select=el('button','session-select');select.type='button';select.setAttribute('aria-pressed',String(i===selected));select.append(el('span','day-pill',(key==='sleep'?'شب ':'روز ')+days[i]),el('span','session-name',title));select.onclick=()=>selectSession(i,true);
-  const check=el('span','session-check',completed.has(i+1)?'✓':'');if(completed.has(i+1))check.setAttribute('aria-label','جلسه انجام شده');else check.setAttribute('aria-hidden','true');
+  const check=el('span','session-check');if(completed.has(i+1)){check.setAttribute('role','img');check.setAttribute('aria-label','جلسه انجام شده');check.innerHTML='<svg width="30" height="30" viewBox="6 6 38 38" fill="none" aria-hidden="true" focusable="false"><path d="M16 25l6 6 12-14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';}else check.setAttribute('aria-hidden','true');
   const duration=el('span','session-duration',format(durations.get(i)));
   const download=el('button','session-download');download.type='button';download.setAttribute('aria-label','دانلود '+title);download.disabled=!available.has(i);download.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';download.onclick=()=>downloadSession(i);
   row.append(select,check,duration,download);$('sessions').append(row);
