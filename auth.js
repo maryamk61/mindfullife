@@ -1,6 +1,11 @@
 import { db, page } from './supabase.js';
 const $=id=>document.getElementById(id);
 const msg=(t,kind='info')=>{const el=$('message');el.dataset.kind=kind;el.textContent=t;if(t)el.scrollIntoView({block:'nearest'});};
+const requested=new URLSearchParams(location.search).get('purchase');
+const purchase=['letting-go','sleep','self-love'].includes(requested)?requested:null;
+// Preserve the purchase intent across allowed account.html OAuth redirects.
+if(purchase)sessionStorage.setItem('mindful-purchase',purchase);
+else sessionStorage.removeItem('mindful-purchase');
 let mode='login';
 function setMode(next){mode=next;$('login-tab').setAttribute('aria-pressed',String(next==='login'));$('signup-tab').setAttribute('aria-pressed',String(next==='signup'));$('submit').textContent=next==='login'?'ورود':'ثبت‌نام';$('password').autocomplete=next==='login'?'current-password':'new-password';$('forgot').hidden=next==='signup';$('switch-copy').firstChild.textContent=next==='login'?'هنوز حساب کاربری نداری؟ ':'از قبل حساب داری؟ ';$('switch-mode').textContent=next==='login'?'ثبت‌نام کن':'وارد شو';msg('');}
 function errorText(e){const code=e?.code; if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||e?.status===429)return 'تعداد درخواست‌ها زیاد بوده. کمی بعد دوباره امتحان کن.';if(code==='email_address_invalid'||code==='validation_failed')return 'آدرس ایمیلت رو بررسی کن.';if(code==='invalid_credentials')return 'ایمیل یا رمز عبور درست نیست.';if(code==='email_not_confirmed')return 'اول لینک تأیید ایمیلت رو باز کن.';if(e?.name==='AuthRetryableFetchError'||e instanceof TypeError)return 'ارتباط با سرویس ورود برقرار نشد. اتصال اینترنت رو بررسی کن.';return 'عملیات انجام نشد. لطفاً دوباره تلاش کن.'+(typeof code==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(code)?' (کد خطا: '+code+')':'');}
