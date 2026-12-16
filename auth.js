@@ -2,7 +2,7 @@ import { db, page } from './supabase.js';
 const $=id=>document.getElementById(id);
 const msg=(t,kind='info')=>{const el=$('message');el.dataset.kind=kind;el.textContent=t;if(t)el.scrollIntoView({block:'nearest'});};
 const requested=new URLSearchParams(location.search).get('purchase');
-const purchase=['letting-go','sleep','self-love'].includes(requested)?requested:null;
+const purchase=/^[a-z0-9-]{1,80}$/.test(requested||'')?requested:null;
 // Preserve the purchase intent across allowed account.html OAuth redirects.
 if(purchase)sessionStorage.setItem('mindful-purchase',purchase);
 else sessionStorage.removeItem('mindful-purchase');
