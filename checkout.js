@@ -17,12 +17,35 @@ async function load(){
  const {data:owned,error:oe}=await db.from('entitlements').select('package_id').eq('user_id',u.user.id).eq('package_id',selected).maybeSingle();
  if(oe){message('بررسی دسترسی انجام نشد.');return;}
  if(owned){message('این پکیج قبلاً برات فعال شده. از حساب من وارد جلسات شو.');return;}
- const {data:id,error:orderError}=await db.rpc('create_test_manual_order',{p_package_id:selected});
+ const {data:live,error:liveError}=await db.rpc('manual_checkout_enabled');
+ if(liveError){message('بررسی وضعیت پرداخت انجام نشد.');return;}
+ const {data:id,error:orderError}=await db.rpc(live?'create_manual_order':'create_test_manual_order',{p_package_id:selected});
  if(orderError||!id){message('ثبت سفارش فعلاً فقط برای حساب آزمایشی مجاز است. هیچ مبلغی واریز نکن.');return;}
  const {data:order,error:readError}=await db.from('orders').select('order_number,amount_toman,status').eq('id',id).eq('user_id',u.user.id).single();
  if(readError||!order){message('دریافت شماره سفارش انجام نشد.');return;}
  $('order-id').textContent=String(order.order_number);
  $('package-price').textContent=Number(order.amount_toman).toLocaleString('fa-IR')+' تومان';
- message('سفارش آزمایشی ثبت شد. لطفاً هیچ مبلغی واریز نکن.');
+ if(!live){
+ const copySample=async()=>{try{await navigator.clipboard.writeText('6037997512345678');message('شماره کارت نمونه کپی شد. هیچ مبلغی واریز نکن.');}catch{message('کپی خودکار انجام نشد.');}};
+ $('copy-card').disabled=false;$('copy-card').onclick=copySample;
+ $('send-receipt').disabled=false;$('send-receipt').onclick=()=>window.open('https://wa.me/','_blank','noopener,noreferrer');
+ message('سفارش آزمایشی ثبت شد. شماره کارت نمونه است و واتساپ فقط به صورت آزمایشی باز می‌شود. هیچ مبلغی واریز نکن.');return;
+ }
+ const {data:details,error:de}=await db.rpc('get_manual_payment_details',{p_order_id:id});
+ const d=details?.[0];
+ if(de||!d||!/^\d{16}$/.test(d.card_number)||!/^[1-9]\d{7,14}$/.test(d.whatsapp)){message('اطلاعات پرداخت در دسترس نیست. هیچ مبلغی واریز نکن.');return;}
+ $('card-number').textContent=d.card_number.match(/.{4}/g).join(' - ');
+ $('bank-name').textContent=d.bank_name;
+ $('cardholder').textContent=d.cardholder;
+ const phone=d.whatsapp.startsWith('98')?'0'+d.whatsapp.slice(2):'+'+d.whatsapp;
+ $('whatsapp-number').textContent=phone;
+ $('card-label').textContent='شماره کارت مقصد:';
+ const copy=async(value)=>{try{await navigator.clipboard.writeText(value);message('کپی شد.');}catch{message('کپی خودکار انجام نشد. شماره را دستی کپی کن.');}};
+ $('copy-card').onclick=()=>copy(d.card_number);
+ $('copy-phone').onclick=()=>copy(phone);
+ $('send-receipt').onclick=()=>window.open('https://wa.me/'+d.whatsapp,'_blank','noopener,noreferrer');
+ for(const key of ['copy-card','copy-phone','send-receipt'])$(key).disabled=false;
+ $('preview-notice').hidden=true;
+ message('بعد از واریز، تصویر رسید و شماره سفارش رو در واتساپ ارسال کن.');
 }
 load().catch(()=>message('ارتباط با سرویس برقرار نشد. دوباره تلاش کن.'));
