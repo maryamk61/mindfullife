@@ -6,7 +6,7 @@ const theme=p=>['sea','rose','cream','lavender'].includes(p.theme)?' package-car
 function list(items){const ul=el('ul','package-list');for(const f of items||[])ul.append(el('li','',f));return ul;}
 function price(p){const e=el('p','price');e.append(el('strong','',fa(p.price_toman)),document.createTextNode(' تومان'));return e;}
 function card(p){
- const c=el('article','package-card'+theme(p)),top=el('div','package-top');top.append(el('span','card-label',p.card_label));c.append(top,el('h3','',p.title),el('p','package-desc',p.description),list(p.features));
+ const c=el('article','package-card'+theme(p)),top=el('div','package-top');top.append(el('span','card-label',p.card_label));if(p.cover_path){const img=el('img','catalog-cover');img.src=db.storage.from('package-covers').getPublicUrl(p.cover_path).data.publicUrl;img.alt='';img.loading='lazy';c.append(img);}c.append(top,el('h3','',p.title),el('p','package-desc',p.description),list(p.features));
  const footer=el('div','package-footer'),b=el('button','button button-light','مشاهده پکیج ←');b.type='button';b.onclick=()=>details(p);footer.append(price(p),b);c.append(footer);return c;
 }
 function details(p){
