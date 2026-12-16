@@ -25,7 +25,12 @@ async function load(){
  if(readError||!order){message('دریافت شماره سفارش انجام نشد.');return;}
  $('order-id').textContent=String(order.order_number);
  $('package-price').textContent=Number(order.amount_toman).toLocaleString('fa-IR')+' تومان';
- if(!live){message('سفارش آزمایشی ثبت شد. لطفاً هیچ مبلغی واریز نکن.');return;}
+ if(!live){
+ const copySample=async()=>{try{await navigator.clipboard.writeText('6037997512345678');message('شماره کارت نمونه کپی شد. هیچ مبلغی واریز نکن.');}catch{message('کپی خودکار انجام نشد.');}};
+ $('copy-card').disabled=false;$('copy-card').onclick=copySample;
+ $('send-receipt').disabled=false;$('send-receipt').onclick=()=>window.open('https://wa.me/','_blank','noopener,noreferrer');
+ message('سفارش آزمایشی ثبت شد. شماره کارت نمونه است و واتساپ فقط به صورت آزمایشی باز می‌شود. هیچ مبلغی واریز نکن.');return;
+ }
  const {data:details,error:de}=await db.rpc('get_manual_payment_details',{p_order_id:id});
  const d=details?.[0];
  if(de||!d||!/^\d{16}$/.test(d.card_number)||!/^[1-9]\d{7,14}$/.test(d.whatsapp)){message('اطلاعات پرداخت در دسترس نیست. هیچ مبلغی واریز نکن.');return;}
