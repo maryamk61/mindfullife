@@ -69,7 +69,7 @@ ALTER TABLE public.packages ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Published or customer package boundary" ON public.packages AS RESTRICTIVE FOR SELECT TO anon,authenticated USING (published OR public.can_read_package(id));
 REVOKE INSERT,UPDATE,DELETE ON public.packages FROM anon,authenticated;
 CREATE OR REPLACE FUNCTION public.create_manual_order(p_package_id text)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_user uuid := auth.uid();
   v_price integer;
@@ -91,9 +91,9 @@ BEGIN
     VALUES(v_user,p_package_id,v_price,'pending') RETURNING id INTO v_order;
   RETURN v_order;
 END;
-$;
+$$;
 CREATE OR REPLACE FUNCTION public.create_test_manual_order(p_package_id text)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE v_user uuid:=auth.uid(); v_price integer; v_order uuid;
 BEGIN
  IF v_user IS NULL OR NOT EXISTS(SELECT 1 FROM private.checkout_test_users WHERE user_id=v_user) THEN RAISE EXCEPTION 'Test checkout unavailable'; END IF;
@@ -106,5 +106,17 @@ BEGIN
  IF FOUND THEN RETURN v_order; END IF;
  INSERT INTO public.orders(user_id,package_id,amount_toman,status) VALUES(v_user,p_package_id,v_price,'pending') RETURNING id INTO v_order;
  RETURN v_order;
-END $;
+END $$;
+GRANT SELECT ON public.packages TO anon,authenticated;
+CREATE POLICY "Catalog and customer package read" ON public.packages FOR SELECT TO anon,authenticated USING (published OR public.can_read_package(id));
+CREATE OR REPLACE FUNCTION public.is_package_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT EXISTS(SELECT 1 FROM private.order_admins WHERE user_id=auth.uid());
+$$;
+REVOKE ALL ON FUNCTION public.is_package_admin() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.is_package_admin() TO authenticated;
+CREATE POLICY "Admin read meditation audio" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='meditation-audio' AND public.is_package_admin());
+CREATE POLICY "Admin insert meditation audio" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='meditation-audio' AND public.is_package_admin() AND name ~ '^[a-z0-9-]+/day-[0-9]{2}[.]mp3$');
+CREATE POLICY "Admin update meditation audio" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id='meditation-audio' AND public.is_package_admin()) WITH CHECK (bucket_id='meditation-audio' AND public.is_package_admin() AND name ~ '^[a-z0-9-]+/day-[0-9]{2}[.]mp3$');
+CREATE POLICY "Admin delete meditation audio" ON storage.objects FOR DELETE TO authenticated USING (bucket_id='meditation-audio' AND public.is_package_admin());
 COMMIT;
