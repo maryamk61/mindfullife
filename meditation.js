@@ -52,13 +52,13 @@ async function init(){
  user=data.user;const name=user.user_metadata?.full_name||user.user_metadata?.name;$('user-name').textContent=typeof name==='string'&&name.trim()?name.trim().split(/\s+/)[0]:'حساب من';$('user-menu').hidden=false;
  const {data:ent,error:ee}=await db.from('entitlements').select('package_id').eq('user_id',user.id).eq('package_id',key).maybeSingle();
  if(ee){msg('بررسی مجوز پکیج انجام نشد.');return;}if(!ent){msg('این پکیج هنوز برات فعال نشده.');return;}
- const {data:pkg,error:pkgError}=await db.from('packages').select('title,sessions').eq('id',key).single();
+ const {data:pkg,error:pkgError}=await db.from('packages').select('title,sessions,cover_path').eq('id',key).single();
  if(pkgError||!Array.isArray(pkg?.sessions)||!pkg.sessions.length){msg('دریافت جلسات انجام نشد.');return;}
- cfg={title:pkg.title,titles:pkg.sessions.map(s=>s.title)};$('course-title').textContent='پکیج '+cfg.title;
+ cfg={title:pkg.title,titles:pkg.sessions.map(s=>s.title)};if(pkg.cover_path)document.querySelector('.med-cover').src=db.storage.from('package-covers').getPublicUrl(pkg.cover_path).data.publicUrl;$('course-title').textContent='پکیج '+cfg.title;
  const [p,f]=await Promise.all([db.from('session_progress').select('session_number').eq('user_id',user.id).eq('package_id',key),bucket.list(key,{limit:100})]);
  if(p.error){msg('دریافت پیشرفت جلسات انجام نشد.');return;}
  completed=new Set((p.data||[]).map(x=>x.session_number).filter(n=>n>=1&&n<=cfg.titles.length));
- if(!f.error){const names=new Set((f.data||[]).map(x=>x.name));cfg.titles.forEach((_,i)=>{if(names.has(pathFor(i).split('/').pop()))available.add(i);});}
+ if(!f.error){const names=new Set((f.data||[]).map(x=>x.name));if(names.has('exercise.pdf')){$('exercise-download').hidden=false;$('exercise-download').onclick=async()=>{try{const {data,error}=await bucket.createSignedUrl(key+'/exercise.pdf',120,{download:true});if(error||!data?.signedUrl)throw error||Error('missing');const a=el('a');a.href=data.signedUrl;a.click();}catch{msg('دانلود فایل تمرین انجام نشد.');}};}cfg.titles.forEach((_,i)=>{if(names.has(pathFor(i).split('/').pop()))available.add(i);});}
  $('content').hidden=false;$('course-progress').hidden=false;updateProgress();msg(f.error?'دریافت فایل‌های صوتی انجام نشد. تنظیمات Storage را بررسی کن.':'');
  const first=cfg.titles.findIndex((_,i)=>!completed.has(i+1));await selectSession(first<0?0:first,false);
 }
