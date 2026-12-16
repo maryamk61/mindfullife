@@ -525,3 +525,5 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--sage-dark);ou
 @media(prefers-reduced-motion:reduce){
  a[href],button,summary{transition:none!important;transform:none!important}
 }
+
+.package-card--cream{background:var(--cream-deep)}.package-card--lavender{background:#d8cce1}
