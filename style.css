@@ -510,3 +510,18 @@ footer p { margin: 0; }
   .modal-footer { margin: 0 -22px -24px; padding: 16px 22px 20px; }
   .modal h3 { font-size: 1.6rem; }
 }
+
+/* Shared interaction feedback; preserve existing resting styles. */
+a[href],button:not(:disabled),summary,input[type="button"]:not(:disabled),input[type="submit"]:not(:disabled),select:not(:disabled),input[type="range"]:not(:disabled),input[type="checkbox"]:not(:disabled),input[type="radio"]:not(:disabled){cursor:pointer}
+a[href],button:not(:disabled),summary{transition:transform 160ms ease,filter 160ms ease,box-shadow 160ms ease,background-color 160ms ease,color 160ms ease;-webkit-tap-highlight-color:rgba(113,128,109,.18)}
+@media(hover:hover) and (pointer:fine){
+ a[href]:hover,button:not(:disabled):hover,summary:hover{filter:brightness(.94)}
+ :is(.button,.dashboard-action,.checkout-copy,.checkout-account-link,.account-link,.platforms a,.med-back a,button:not(.session-select),summary):not(:disabled):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(78,73,66,.12)}
+}
+a[href]:active,button:not(:disabled):active,summary:active{filter:brightness(.85)}
+:is(.button,.dashboard-action,.checkout-copy,.checkout-account-link,.account-link,.platforms a,.med-back a,button,summary):not(:disabled):active{transform:scale(.96);box-shadow:0 1px 3px rgba(78,73,66,.12)}
+button:disabled,input:disabled,select:disabled{cursor:not-allowed!important}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--sage-dark);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ a[href],button,summary{transition:none!important;transform:none!important}
+}
