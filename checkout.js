@@ -26,10 +26,18 @@ async function load(){
  $('order-id').textContent=String(order.order_number);
  $('package-price').textContent=Number(order.amount_toman).toLocaleString('fa-IR')+' تومان';
  if(!live){
- const copySample=async()=>{try{await navigator.clipboard.writeText('6037997512345678');message('شماره کارت نمونه کپی شد. هیچ مبلغی واریز نکن.');}catch{message('کپی خودکار انجام نشد.');}};
- $('copy-card').disabled=false;$('copy-card').onclick=copySample;
- $('send-receipt').disabled=false;$('send-receipt').onclick=()=>window.open('https://wa.me/','_blank','noopener,noreferrer');
- message('سفارش آزمایشی ثبت شد. شماره کارت نمونه است و واتساپ فقط به صورت آزمایشی باز می‌شود. هیچ مبلغی واریز نکن.');return;
+ const {data:preview,error:pe}=await db.rpc('get_test_checkout_contact',{p_order_id:id});
+ const contact=preview?.[0]?.whatsapp;
+ const copySample=async(value)=>{try{await navigator.clipboard.writeText(value);message('کپی شد. این سفارش آزمایشی است؛ هیچ مبلغی واریز نکن.');}catch{message('کپی خودکار انجام نشد. شماره را دستی کپی کن.');}};
+ $('copy-card').disabled=false;$('copy-card').onclick=()=>copySample('6037997512345678');
+ if(!pe&&typeof contact==='string'&&/^[1-9]\d{7,14}$/.test(contact)){
+ const phone=contact.startsWith('98')?'0'+contact.slice(2):'+'+contact;
+ $('whatsapp-number').textContent=phone;
+ $('copy-phone').disabled=false;$('copy-phone').onclick=()=>copySample(phone);
+ $('send-receipt').disabled=false;$('send-receipt').onclick=()=>window.open('https://wa.me/'+contact,'_blank','noopener,noreferrer');
+ message('سفارش آزمایشی ثبت شد. شماره کارت نمونه است. هیچ مبلغی واریز نکن.');
+ }else{message('سفارش آزمایشی ثبت شد. شماره واتساپ هنوز برای تست در دسترس نیست. هیچ مبلغی واریز نکن.');}
+ return;
  }
  const {data:details,error:de}=await db.rpc('get_manual_payment_details',{p_order_id:id});
  const d=details?.[0];
