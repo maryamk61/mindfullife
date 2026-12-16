@@ -1,16 +1,16 @@
 import {db,page} from './supabase.js';
 const $=id=>document.getElementById(id);
 const selected=new URLSearchParams(location.search).get('package')||'letting-go';
-const allowed=new Set(['letting-go','sleep','self-love']);
+const allowed=/^[a-z0-9-]{1,80}$/;
 const message=t=>$('checkout-message').textContent=t;
 async function load(){
- if(!allowed.has(selected)){ $('package-title').textContent='پکیج نامعتبر'; return; }
+ if(!allowed.test(selected)){ $('package-title').textContent='پکیج نامعتبر'; return; }
  const {data:s,error:se}=await db.auth.getSession();
  if(se){message('بررسی ورود انجام نشد. دوباره تلاش کن.');return;}
  if(!s.session){location.replace(page('login.html?purchase='+encodeURIComponent(selected)));return;}
  const {data:u,error:ue}=await db.auth.getUser();
  if(ue||!u.user){message('تأیید ورود انجام نشد. دوباره وارد شو.');return;}
- const {data,error}=await db.from('packages').select('title,price_toman').eq('id',selected).single();
+ const {data,error}=await db.from('packages').select('title,price_toman').eq('id',selected).eq('published',true).single();
  if(error||!data){$('package-title').textContent='دریافت پکیج انجام نشد';return;}
  $('package-title').textContent=data.title;
  $('package-price').textContent=Number(data.price_toman).toLocaleString('fa-IR')+' تومان';
