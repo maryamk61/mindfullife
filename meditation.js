@@ -1,19 +1,14 @@
 import {db,page} from './supabase.js';
 const $=id=>document.getElementById(id), audio=$('audio');
-const catalog={
- 'letting-go':{title:'۷ روز رها کردن',titles:['پذیرفتن آنچه هست','رها کردن نیاز به کنترل','رها کردن گذشته','رها کردن سرزنش خود و احساس گناه','رها کردن رنجش‌ها','به زندگی اعتماد کن','رها می‌کنم و به زندگی بازمی‌گردم']},
- sleep:{title:'۵ شب خواب آرام',titles:Array.from({length:5},(_,i)=>'مدیتیشن شب '+(i+1))},
- 'self-love':{title:'خودت رو دوست داشته باش',titles:Array.from({length:7},(_,i)=>'مدیتیشن روز '+(i+1))}
-};
 const key=new URLSearchParams(location.search).get('package')||'letting-go';
-const cfg=Object.hasOwn(catalog,key)?catalog[key]:null;
+let cfg=null;
 const fa=n=>Number(n).toLocaleString('fa-IR',{useGrouping:false});
 const format=s=>Number.isFinite(s)&&s>=0?String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0'):'--:--';
 const playerMsg=t=>$('player-message').textContent=t;
 const msg=t=>$('message').textContent=t;
 const bucket=db.storage.from('meditation-audio');
 const pathFor=i=>key+'/day-'+String(i+1).padStart(2,'0')+'.mp3';
-const days=['اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'];
+const days=Array.from({length:60},(_,i)=>fa(i+1));
 let user=null,completed=new Set(),available=new Set(),durations=new Map(),selected=-1,loaded=false,request=0,progressBusy=false,activeURLExpiry=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function updateProgress(){const total=cfg.titles.length,n=completed.size;$('progress').max=total;$('progress').value=n;$('progress-label').textContent=fa(n)+' جلسه از '+fa(total)+' جلسه انجام شده';$('percent').textContent=fa(Math.round(n*100/total))+'٪';}
@@ -52,12 +47,14 @@ $('repeat').onclick=()=>{audio.loop=!audio.loop;$('repeat').setAttribute('aria-p
 $('speed').onclick=()=>{const rates=[1,1.25,1.5,0.75];audio.playbackRate=rates[(rates.indexOf(audio.playbackRate)+1)%rates.length];$('speed').textContent=audio.playbackRate+'×';};
 $('logout').onclick=async()=>{audio.pause();const {error}=await db.auth.signOut();if(error){msg('خروج انجام نشد.');return;}location.replace(page('login.html'));};
 async function init(){
- if(!cfg){msg('پکیج نامعتبر است.');return;}
- $('course-title').textContent='پکیج '+cfg.title;
+ if(!/^[a-z0-9-]{1,80}$/.test(key)){msg('پکیج نامعتبر است.');return;}
  const {data,error}=await db.auth.getUser();if(error||!data.user){msg('برای مشاهده جلسات وارد حساب شو.');$('login-again').hidden=false;return;}
  user=data.user;const name=user.user_metadata?.full_name||user.user_metadata?.name;$('user-name').textContent=typeof name==='string'&&name.trim()?name.trim().split(/\s+/)[0]:'حساب من';$('user-menu').hidden=false;
  const {data:ent,error:ee}=await db.from('entitlements').select('package_id').eq('user_id',user.id).eq('package_id',key).maybeSingle();
  if(ee){msg('بررسی مجوز پکیج انجام نشد.');return;}if(!ent){msg('این پکیج هنوز برات فعال نشده.');return;}
+ const {data:pkg,error:pkgError}=await db.from('packages').select('title,sessions').eq('id',key).single();
+ if(pkgError||!Array.isArray(pkg?.sessions)||!pkg.sessions.length){msg('دریافت جلسات انجام نشد.');return;}
+ cfg={title:pkg.title,titles:pkg.sessions.map(s=>s.title)};$('course-title').textContent='پکیج '+cfg.title;
  const [p,f]=await Promise.all([db.from('session_progress').select('session_number').eq('user_id',user.id).eq('package_id',key),bucket.list(key,{limit:100})]);
  if(p.error){msg('دریافت پیشرفت جلسات انجام نشد.');return;}
  completed=new Set((p.data||[]).map(x=>x.session_number).filter(n=>n>=1&&n<=cfg.titles.length));
