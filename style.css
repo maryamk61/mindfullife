@@ -529,3 +529,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--sage-dark);ou
 .package-card--cream{background:var(--cream-deep)}.package-card--lavender{background:#d8cce1}
 
 .catalog-cover{width:100%;height:145px;object-fit:cover;border-radius:14px;margin-bottom:18px}
+
+/* Mobile-only homepage readability and spacing. */
+@media(max-width:760px){
+ .top{min-height:68vh;background:linear-gradient(180deg,transparent 58%,rgba(241,233,220,.65) 83%,var(--cream) 100%),radial-gradient(ellipse 95% 40% at 50% 47%,rgba(241,233,220,.91),rgba(241,233,220,0) 100%),linear-gradient(180deg,rgba(241,233,220,.55),transparent 18%),url("images/hero.jpg") center/cover no-repeat,var(--cream-deep)}
+ .hero{padding:24px 0 44px}.hero-copy h1{color:#403b35;line-height:1.45;margin-bottom:18px}.hero-copy h1 em{color:#4d6048}.hero-copy .hero-text{color:#514b43;font-size:1.05rem;margin-bottom:24px}.hero-actions{gap:16px;flex-direction:column}.hero-actions a{min-height:44px;justify-content:center}.intro{padding-top:12px}.intro .eyebrow,.section-heading .eyebrow{color:#667861}
+}
