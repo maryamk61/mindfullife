@@ -50,3 +50,6 @@ body.login-page::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;h
 .login-page #message:not(:empty){padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);line-height:1.9;text-align:right}
 .login-page #message[data-kind="success"]{background:#e5ebdf;border-color:#b3bead;color:#354a30}
 .login-page #message[data-kind="error"]{background:#f5e6df;border-color:#d8b9ae;color:#783d30}
+
+/* Compact login on phones; preserve desktop and other pages. */
+@media(max-width:600px){.login-page .auth-shell{margin:14px auto 24px;padding:18px 20px;border-radius:25px}.login-page h1{font-size:1.35rem;margin-bottom:6px;line-height:1.55}.login-page .welcome{margin-bottom:12px}.login-page .auth-symbol{line-height:1.1;margin-bottom:8px}.login-page .auth-symbol svg{width:36px;height:36px}.login-page .tabs{margin:12px 0}.login-page .separator{margin:9px 0}.login-page form{gap:6px}.login-page input{font-size:16px;min-height:44px;padding:8px 12px}.login-page button:not(.subtle){min-height:44px;padding:8px 12px}.login-page .switch-copy{margin-top:10px}.login-page #forgot{min-height:44px}}
