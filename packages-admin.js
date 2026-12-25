@@ -1,10 +1,18 @@
 import {db,page} from './supabase.js';
 const $=id=>document.getElementById(id), fa=n=>Number(n).toLocaleString('fa-IR');
-let items=[], current=null, busy=false;
+let items=[], current=null, busy=false, deletable=new Set();
 const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;};
 const msg=t=>$('message').textContent=t;
-function render(){ $('packages-list').replaceChildren();for(const p of items){const row=el('article',undefined,'manager-row');const info=el('div');info.append(el('strong',p.title),el('div',fa(p.price_toman)+' تومان · '+fa(p.sessions.length)+' جلسه · '+(p.published?'نمایش داده می‌شود':'پیش‌نویس / مخفی')));const b=el('button','ویرایش');b.onclick=()=>open(p);row.append(info,b);$('packages-list').append(row);}}
-async function refresh(){const {data,error}=await db.rpc('admin_list_packages');if(error)throw error;items=data||[];render();}
+function render(){ $('packages-list').replaceChildren();for(const p of items){const row=el('article',undefined,'manager-row');const info=el('div');info.append(el('strong',p.title),el('div',fa(p.price_toman)+' تومان · '+fa(p.sessions.length)+' جلسه · '+(p.published?'نمایش داده می‌شود':'پیش‌نویس / مخفی')));const b=el('button','ویرایش');b.onclick=()=>{if(!busy)open(p);};const del=el('button','حذف پکیج','reject');del.type='button';del.disabled=busy||!deletable.has(p.id);del.title=deletable.has(p.id)?'حذف پکیج مخفی بدون سابقه سفارش':'ابتدا پکیج را مخفی کن؛ پکیج دارای سفارش یا دسترسی قابل حذف نیست.';del.onclick=()=>deletePackage(p);const actions=el('div',undefined,'manager-actions');actions.append(b,del);row.append(info,actions);$('packages-list').append(row);}}
+async function refresh(){const {data,error}=await db.rpc('admin_list_packages');if(error)throw error;items=data||[];const permissions=await db.rpc('admin_deletable_packages');deletable=new Set(permissions.error?[]:(permissions.data||[]).map(x=>x.package_id));render();}
+async function deletePackage(p){
+ if(busy||!deletable.has(p.id))return;
+ if(!confirm('پکیج «'+p.title+'» برای همیشه از فهرست حذف شود؟ فایل‌های صوتی، PDF و تصویر فعلاً در Storage باقی می‌مانند.'))return;
+ busy=true;$('new').disabled=true;$('save').disabled=true;render();
+ try{const {error}=await db.rpc('admin_delete_package',{p_id:p.id});if(error)throw error;if(current===p.id){current=null;$('editor').hidden=true;}await refresh();msg('پکیج حذف شد. فایل‌های آن در Storage باقی مانده‌اند.');}
+ catch(e){msg('حذف انجام نشد: '+({'Hide package first':'ابتدا پکیج را مخفی کن.','Package has purchase history':'پکیج سابقه سفارش یا دسترسی دارد و قابل حذف نیست.'}[e?.message]||'مجوز یا ارتباط را بررسی کن.'));}
+ finally{busy=false;$('new').disabled=false;$('save').disabled=false;render();}
+}
 function sessionValues(){return [...$('session-fields').children].map(row=>({title:row.querySelector('input').value,description:row.querySelector('textarea').value}));}
 const audioBucket=db.storage.from('meditation-audio');
 function audioTools(i){
